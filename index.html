@@ -6,122 +6,137 @@
     <title>بوابة الشحن السريع | Paketversand</title>
     <link rel="manifest" href="/manifest.json">
     <meta name="theme-color" content="#1e3a8a">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <script src="https://tailwindcss.com"></script>
-    <script src="https://jsdelivr.net"></script>
-    <link href="https://googleapis.com" rel="stylesheet">
+    <script src="https://unpkg.com"></script>
     <style>
-        body { font-family: 'Cairo', 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
-        [dir="ltr"] body { font-family: 'Inter', 'Cairo', sans-serif; }
+        * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif; }
+        body { margin: 0; background: #f1f5f9; color: #1e293b; }
+        header { background: #1e3a8a; color: #fff; padding: 14px 16px; position: sticky; top: 0; z-index: 50; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+        .nav-wrap { max-width: 900px; margin: auto; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+        .nav-title { font-size: 18px; font-weight: bold; display: flex; align-items: center; gap: 8px; }
+        .nav-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+        .nav-btns button { border: none; padding: 8px 12px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 13px; background: rgba(255,255,255,0.15); color: #fff; }
+        .nav-btns button.active { background: #2563eb; }
+        .nav-btns button.lang-btn { background: #f59e0b; color: #0f172a; }
+        main { max-width: 900px; margin: 20px auto; padding: 0 14px; }
+        .card { background: #fff; border-radius: 16px; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); border: 1px solid #e2e8f0; margin-bottom: 16px; }
+        h2 { margin: 0 0 6px; color: #1e3a8a; font-size: 21px; }
+        .sub { color: #64748b; font-size: 13px; margin-bottom: 18px; }
+        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 14px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 10px; }
+        .box { background: #f8fafc; padding: 14px; border-radius: 12px; border: 1px solid #e2e8f0; }
+        .box h3 { margin: 0 0 10px; font-size: 15px; color: #0f172a; }
+        input, select { width: 100%; padding: 11px; border: 1px solid #cbd5e1; border-radius: 10px; margin-bottom: 8px; font-size: 14px; background: #fff; }
+        .carriers { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin: 12px 0 16px; }
+        .carrier-card { border: 2px solid #cbd5e1; border-radius: 12px; padding: 12px; text-align: center; cursor: pointer; background: #fff; transition: 0.2s; }
+        .carrier-card.selected { border-color: #2563eb; background: #eff6ff; }
+        .carrier-name { font-weight: bold; font-size: 15px; color: #0f172a; }
+        .carrier-weight { font-size: 12px; color: #64748b; margin: 4px 0; }
+        .carrier-price { font-size: 17px; font-weight: 800; color: #1d4ed8; }
+        .handoff-opt { border: 2px solid #cbd5e1; border-radius: 12px; padding: 12px; display: flex; align-items: center; gap: 10px; cursor: pointer; background: #fff; }
+        .handoff-opt.selected { border-color: #2563eb; background: #eff6ff; }
+        .handoff-opt input { width: 18px; height: 18px; margin: 0; }
+        .pay-bar { background: #172554; color: #fff; padding: 18px; border-radius: 14px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-top: 16px; }
+        .total-price { font-size: 22px; font-weight: bold; color: #fbbf24; }
+        .pay-btn { background: #10b981; color: #fff; border: none; padding: 14px 24px; border-radius: 12px; font-size: 15px; font-weight: bold; cursor: pointer; }
+        .hidden { display: none !important; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        th, td { padding: 10px; border-bottom: 1px solid #e2e8f0; text-align: start; }
+        th { background: #f1f5f9; }
+        .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+        .stat-box { background: #fff; padding: 12px; border-radius: 12px; border: 1px solid #e2e8f0; text-align: center; }
+        .stat-val { font-size: 18px; font-weight: bold; color: #1e3a8a; margin-top: 4px; }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+<body>
 
-    <header class="bg-blue-900 text-white shadow-md sticky top-0 z-50">
-        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap justify-between items-center gap-2">
-            <div class="flex items-center gap-2">
-                <span class="text-2xl">📦</span>
-                <h1 class="text-lg sm:text-xl font-bold" data-i18n="appTitle">بوابة الشحن السريع</h1>
-            </div>
-            <div class="flex items-center gap-1.5 sm:gap-3 text-xs sm:text-sm">
-                <button onclick="switchTab('customer')" class="px-2.5 py-1.5 rounded-lg bg-blue-700 font-semibold" data-i18n="navNewShipment">شحنة جديدة</button>
-                <button onclick="switchTab('track')" class="px-2.5 py-1.5 rounded-lg hover:bg-blue-800" data-i18n="navTrack">تتبع</button>
-                <button onclick="switchTab('admin')" class="px-2.5 py-1.5 rounded-lg hover:bg-blue-800" data-i18n="navAdmin">⚙️ الإدارة</button>
-                <button onclick="toggleLanguage()" class="px-2.5 py-1.5 rounded-lg bg-amber-500 text-slate-900 font-bold" id="lang-label">DE 🇩🇪</button>
-            </div>
+<header>
+    <div class="nav-wrap">
+        <div class="nav-title"><span>📦</span><span data-i18n="appTitle">بوابة الشحن السريع</span></div>
+        <div class="nav-btns">
+            <button onclick="switchTab('customer')" id="btn-customer" class="active" data-i18n="navNewShipment">شحنة جديدة</button>
+            <button onclick="switchTab('track')" id="btn-track" data-i18n="navTrack">تتبع</button>
+            <button onclick="switchTab('admin')" id="btn-admin" data-i18n="navAdmin">⚙️ الإدارة</button>
+            <button onclick="toggleLanguage()" class="lang-btn" id="lang-label">DE 🇩🇪</button>
         </div>
-    </header>
+    </div>
+</header>
 
-    <main class="max-w-5xl mx-auto w-full px-4 py-6 flex-grow">
-        <section id="view-customer" class="bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-200">
-            <h2 class="text-xl sm:text-2xl font-bold text-blue-900 mb-1" data-i18n="custHeading">إرسال طرد جديد</h2>
-            <p class="text-slate-500 text-xs sm:text-sm mb-6" data-i18n="custSub">أدخل البيانات واختر شركة الشحن بسعر السوق الرسمي.</p>
+<main>
+    <section id="view-customer" class="card">
+        <h2 data-i18n="custHeading">إرسال طرد جديد</h2>
+        <div class="sub" data-i18n="custSub">أدخل البيانات واختر شركة الشحن بسعر السوق الرسمي.</div>
 
-            <form id="shipmentForm" onsubmit="handleOrderSubmit(event)" class="space-y-6">
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
-                        <h3 class="font-bold text-slate-800" data-i18n="senderInfo">📤 بيانات المرسل</h3>
-                        <input type="text" id="senderName" required data-i18n-ph="fullName" placeholder="الاسم الكامل *" class="w-full p-2.5 rounded-lg border border-slate-300">
-                        <input type="text" id="senderAddress" required data-i18n-ph="address" placeholder="العنوان الكامل *" class="w-full p-2.5 rounded-lg border border-slate-300">
-                        <input type="tel" id="senderPhone" required data-i18n-ph="phoneWhatsapp" placeholder="الهاتف / واتساب *" class="w-full p-2.5 rounded-lg border border-slate-300" dir="ltr">
-                    </div>
-
-                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
-                        <h3 class="font-bold text-slate-800" data-i18n="receiverInfo">📥 بيانات المستلم</h3>
-                        <input type="text" id="receiverName" required data-i18n-ph="fullName" placeholder="الاسم الكامل *" class="w-full p-2.5 rounded-lg border border-slate-300">
-                        <input type="text" id="receiverAddress" required data-i18n-ph="address" placeholder="العنوان الكامل *" class="w-full p-2.5 rounded-lg border border-slate-300">
-                        <input type="tel" id="receiverPhone" required data-i18n-ph="phone" placeholder="رقم الهاتف *" class="w-full p-2.5 rounded-lg border border-slate-300" dir="ltr">
-                    </div>
+        <form onsubmit="handleOrderSubmit(event)">
+            <div class="grid-2">
+                <div class="box">
+                    <h3 data-i18n="senderInfo">📤 بيانات المرسل</h3>
+                    <input type="text" id="senderName" required data-i18n-ph="fullName" placeholder="الاسم الكامل *">
+                    <input type="text" id="senderAddress" required data-i18n-ph="address" placeholder="العنوان الكامل *">
+                    <input type="tel" id="senderPhone" required data-i18n-ph="phoneWhatsapp" placeholder="الهاتف / واتساب *" dir="ltr">
                 </div>
-
-                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
-                    <h3 class="font-bold text-slate-800" data-i18n="parcelDetails">📏 تفاصيل الطرد والوجهة</h3>
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        <select id="destination" onchange="filterCarriers()" class="w-full p-2.5 rounded-lg border border-slate-300 bg-white font-semibold">
-                            <option value="DE" data-i18n="destDE">داخل ألمانيا (Deutschland)</option>
-                            <option value="EU" data-i18n="destEU">دول الاتحاد الأوروبي (EU)</option>
-                        </select>
-                        <input type="number" step="0.1" min="0.1" max="31.5" id="weight" value="2" oninput="filterCarriers()" required data-i18n-ph="weight" placeholder="الوزن (كجم) *" class="w-full p-2.5 rounded-lg border border-slate-300">
-                        <input type="text" id="dimensions" required data-i18n-ph="dimensions" placeholder="الأبعاد (40x30x20 cm) *" class="w-full p-2.5 rounded-lg border border-slate-300">
-                    </div>
-                    <input type="text" id="notes" data-i18n-ph="notes" placeholder="ملاحظات إضافية (اختياري)" class="w-full p-2.5 rounded-lg border border-slate-300">
+                <div class="box">
+                    <h3 data-i18n="receiverInfo">📥 بيانات المستلم</h3>
+                    <input type="text" id="receiverName" required data-i18n-ph="fullName" placeholder="الاسم الكامل *">
+                    <input type="text" id="receiverAddress" required data-i18n-ph="address" placeholder="العنوان الكامل *">
+                    <input type="tel" id="receiverPhone" required data-i18n-ph="phone" placeholder="رقم الهاتف *" dir="ltr">
                 </div>
+            </div>
 
-                <div class="space-y-2">
-                    <h3 class="font-bold text-slate-800" data-i18n="selectCarrier">🚚 اختر شركة الشحن (حسب الوزن والوجهة) *</h3>
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="carriers-grid"></div>
+            <div class="box" style="margin-bottom:14px;">
+                <h3 data-i18n="parcelDetails">📏 تفاصيل الطرد والوجهة</h3>
+                <div class="grid-3">
+                    <select id="destination" onchange="filterCarriers()">
+                        <option value="DE" data-i18n="destDE">داخل ألمانيا (Deutschland)</option>
+                        <option value="EU" data-i18n="destEU">دول الاتحاد الأوروبي (EU)</option>
+                    </select>
+                    <input type="number" step="0.1" min="0.1" max="31.5" id="weight" value="2" oninput="filterCarriers()" required data-i18n-ph="weight" placeholder="الوزن (كجم) *">
+                    <input type="text" id="dimensions" required data-i18n-ph="dimensions" placeholder="الأبعاد (40x30x20 cm) *">
                 </div>
+                <input type="text" id="notes" data-i18n-ph="notes" placeholder="ملاحظات إضافية (اختياري)" style="margin-bottom:0;">
+            </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <label class="cursor-pointer border-2 rounded-xl p-3.5 flex items-center gap-3 border-blue-600 bg-blue-50/50" id="lbl-dropoff">
-                        <input type="radio" name="handoff" value="dropoff" checked onchange="updateHandoffStyle()" class="w-5 h-5">
-                        <div>
-                            <div class="font-bold text-sm" data-i18n="handoffDropoff">تسليم الطرد للمحل</div>
-                            <div class="text-xs text-slate-500" data-i18n="handoffDropoffDesc">إحضار الطرد للمحل</div>
-                        </div>
-                    </label>
-                    <label class="cursor-pointer border-2 rounded-xl p-3.5 flex items-center gap-3 border-slate-200" id="lbl-pickup">
-                        <input type="radio" name="handoff" value="pickup" onchange="updateHandoffStyle()" class="w-5 h-5">
-                        <div>
-                            <div class="font-bold text-sm" data-i18n="handoffPickup">استلام السائق من المحل</div>
-                            <div class="text-xs text-slate-500" data-i18n="handoffPickupDesc">استلام السائق من مقرنا</div>
-                        </div>
-                    </label>
-                </div>
+            <h3 style="font-size:15px; margin:10px 0 6px;" data-i18n="selectCarrier">🚚 اختر شركة الشحن (حسب الوزن والوجهة) *</h3>
+            <div id="carriers-grid" class="carriers">
+                <div style="color:#64748b; font-size:13px;">جاري تحميل الشركات والأسعار...</div>
+            </div>
 
-                <div class="bg-blue-950 text-white p-5 rounded-xl flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="grid-2">
+                <label class="handoff-opt selected" id="lbl-dropoff">
+                    <input type="radio" name="handoff" value="dropoff" checked onchange="updateHandoffStyle()">
                     <div>
-                        <div class="text-xs text-blue-200" data-i18n="onlineOnlyNote">💳 الدفع أونلاين فقط (بطاقة / PayPal / Klarna)</div>
-                        <div class="text-xl font-bold mt-1">
-                            <span data-i18n="totalAmount">الإجمالي:</span> 
-                            <span id="display-price" class="text-amber-400">0.00 €</span>
-                        </div>
+                        <strong data-i18n="handoffDropoff">تسليم الطرد للمحل</strong>
+                        <div style="font-size:12px; color:#64748b;" data-i18n="handoffDropoffDesc">إحضار الطرد للمحل</div>
                     </div>
-                    <button type="submit" id="submit-btn" class="w-full sm:w-auto px-6 py-3 bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded-xl shadow-lg" data-i18n="payNowBtn">
-                        الدفع أونلاين وتأكيد الطلب
-                    </button>
+                </label>
+                <label class="handoff-opt" id="lbl-pickup">
+                    <input type="radio" name="handoff" value="pickup" onchange="updateHandoffStyle()">
+                    <div>
+                        <strong data-i18n="handoffPickup">استلام السائق من المحل</strong>
+                        <div style="font-size:12px; color:#64748b;" data-i18n="handoffPickupDesc">استلام السائق من مقرنا</div>
+                    </div>
+                </label>
+            </div>
+
+            <div class="pay-bar">
+                <div>
+                    <div style="font-size:12px; color:#bfdbfe;" data-i18n="onlineOnlyNote">💳 الدفع أونلاين فقط (بطاقة / PayPal / Klarna)</div>
+                    <div style="margin-top:4px; font-size:16px;"><span data-i18n="totalAmount">الإجمالي:</span> <span id="display-price" class="total-price">0.00 €</span></div>
                 </div>
-            </form>
-        </section>
-
-        <section id="view-confirmation" class="hidden bg-white p-8 rounded-2xl shadow-md border border-emerald-200 text-center max-w-md mx-auto space-y-4">
-            <div class="w-14 h-14 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center text-2xl mx-auto">✓</div>
-            <h2 class="text-xl font-bold" data-i18n="orderSuccessTitle">تم الدفع وتأكيد شحنتك بنجاح!</h2>
-            <div class="bg-slate-100 p-4 rounded-xl border border-dashed border-slate-400">
-                <span class="text-xs text-slate-500 block" data-i18n="trackingNumberLabel">رقم التتبع المرجعي</span>
-                <span id="conf-tracking-id" class="text-2xl font-mono font-bold text-blue-900 select-all"></span>
+                <button type="submit" id="submit-btn" class="pay-btn" data-i18n="payNowBtn">الدفع أونلاين وتأكيد الطلب</button>
             </div>
-            <button onclick="switchTab('track')" class="w-full py-2.5 bg-blue-900 text-white rounded-lg font-semibold" data-i18n="trackThisOrder">تتبع الشحنة</button>
-        </section>
+        </form>
+    </section>
 
-        <section id="view-track" class="hidden bg-white p-6 rounded-2xl shadow-sm border border-slate-200 max-w-lg mx-auto space-y-4">
-            <h2 class="text-xl font-bold text-blue-900" data-i18n="trackHeading">تتبع حالة الطرد</h2>
-            <div class="flex gap-2">
-                <input type="text" id="trackInput" placeholder="SHP-2026-XXXXX" class="flex-grow p-2.5 rounded-xl border border-slate-300 font-mono uppercase" dir="ltr">
-                <button onclick="searchTracking()" class="px-5 py-2.5 bg-blue-900 text-white font-bold rounded-xl" data-i18n="searchBtn">بحث</button>
-            </div>
-            <div id="trackResult" class="hidden p-4 rounded-xl bg-slate-50 border border-slate-200"></div>
-        </section>
+    <section id="view-confirmation" class="card hidden" style="text-align:center;">
+        <div style="font-size:40px; color:#10b981;">✓</div>
+        <h2 data-i18n="orderSuccessTitle">تم الدفع وتأكيد شحنتك بنجاح!</h2>
+        <div class="box" style="margin:16px auto; max-width:300px;">
+            <div style="font-size:12px; color:#64748b;" data-i18n="trackingNumberLabel">رقم التتبع المرجعي</div>
+            <div id="conf-tracking-id" style="font-size:22px; font-weight:bold; color:#1e3a8a; margin-top:4px;"></div>
+        </div>
+        <button onclick="switchTab('track')" class="pay-btn" style="background:#1e3a8a;" data-i18n="trackThisOrder">تتبع الشحنة</button>
+    </section>
 
-        <section id="view-admin" class="hidden space-y-5">
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+    <section id="view-track" class="card hidden">
+        <h2 data-i18n="trackHeading">تتبع حالة الطرد</h2>
+        <div style="display:flex; gap:8px; margin-top:12px;">
